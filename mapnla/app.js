@@ -325,7 +325,7 @@ function initCases() {
   const V = t => VLM[t];
   const n = (v, f) => `<span class="num">${fmt(v, f)}</span>`;
   const CASES = [
-    { label: "Move a window", jump: "#recognition",
+    { label: "Interactive demo", jump: "#recognition",
       mini: `<img src="assets/img/r${bird.i}_t.jpg" alt=""><span class="tagc show">move the window</span>`,
       sum: `Move the pointer over the image. MapNLA explains Qwen2.5-VL-7B's activations under the window, and the unaligned NLA explains the same activations for comparison.`,
       win: true },
