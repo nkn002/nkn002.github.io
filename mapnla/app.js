@@ -325,11 +325,10 @@ function initCases() {
   const V = t => VLM[t];
   const n = (v, f) => `<span class="num">${fmt(v, f)}</span>`;
   const CASES = [
-    { label: "Reading a region", jump: "#recognition",
-      mini: `<img src="assets/img/r${bird.i}_t.jpg" alt=""><span class="tagc y">${esc(bird.own)} ✓</span>`,
-      sum: `Without a map, the Qwen NLA describes the boxed bird as a theorem. Through the AV-map, the same NLA describes a bird.`,
-      reader: true, region: bird, tag: "7b", reads: R7, word: bird.own, kinds: ["own"],
-      meta: `${V("7b").model} · layer ${V("7b").layer} · mean of ${bird.n_tokens} box tokens` },
+    { label: "Move a window", jump: "#recognition",
+      mini: `<img src="assets/img/r${bird.i}_t.jpg" alt=""><span class="tagc show">move the window</span>`,
+      sum: `Move the pointer over the image. MapNLA explains Qwen2.5-VL-7B's activations under the window, and the unaligned NLA explains the same activations for comparison.`,
+      win: true },
     { label: "A Gemma VLM", jump: "#recognition",
       mini: `<img src="assets/img/r${bear.i}_t.jpg" alt=""><span class="tagc y">polar ${esc(bear.own)} ✓</span>`,
       sum: `The Gemma NLA reads Gemma-3-4B only through the map. Without it, this polar bear becomes an encyclopedic article.`,
@@ -357,7 +356,10 @@ function initCases() {
     const c = CASES[cur]; $$(".ctab", tabs).forEach((b, i) => b.setAttribute("aria-selected", String(i === cur)));
     $("#caseSum").innerHTML = c.sum; $("#caseJump").setAttribute("href", c.jump);
     const inp = $("#caseIn"), out = $("#caseOut");
-    if (c.reader) {
+    if (c.win) {
+      $("#caseInH").textContent = "Image"; $("#caseOutH").textContent = "Explanations of the window";
+      window.MapNLAWindow.mount(inp, out);
+    } else if (c.reader) {
       $("#caseInH").textContent = "Image region"; $("#caseOutH").textContent = "Excerpted explanation";
       inp.innerHTML = `${photo(c.region, "orig", true, false, 290)}<div class="row"><span class="meta">${c.meta}</span></div>`;
       const e = c.reads[reader], other = c.reads[reader === "m" ? "u" : "m"];
