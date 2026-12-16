@@ -6,16 +6,20 @@ if (!D) return;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const st = { img: 0, r: D.images[0].start[0], c: D.images[0].start[1] };
 
-function marked(text, spans) {
+const LABEL = { 3: "Names something in the window", 2: "Related to the window" };
+function shaded(text, clauses) {
   let out = "", at = 0;
-  for (const [a, b] of spans) { if (a < at) continue; out += esc(text.slice(at, a)) + "<mark>" + esc(text.slice(a, b)) + "</mark>"; at = b; }
+  for (const [a, b, s, th] of clauses) {
+    if (a < at || !(s >= 2)) continue;
+    out += esc(text.slice(at, a)) + `<span class="cl s${s}" title="${LABEL[s]}${th ? ": " + esc(th) : ""}">` + esc(text.slice(a, b)) + "</span>"; at = b;
+  }
   return out + esc(text.slice(at));
 }
 const win = () => D.images[st.img].windows.find(w => w.r === st.r && w.c === st.c);
 
 function mount(inEl, outEl) {
   inEl.innerHTML = `
-    <div class="seg wd-pick" role="group" aria-label="Image">${D.images.map((im, k) => `<button type="button" data-img="${k}" aria-pressed="${k === st.img}">${k + 1}</button>`).join("")}</div>
+    <div class="wd-pick" role="group" aria-label="Image">${D.images.map((im, k) => `<button type="button" data-img="${k}" aria-pressed="${k === st.img}" aria-label="Image ${k + 1}"><img src="${im.thumb}" alt=""></button>`).join("")}</div>
     <div class="wd-photo" tabindex="0" aria-label="Image with a movable window. The arrow keys move it.">
       <img alt="COCO image with a movable window"><div class="wd-win"></div>
     </div>
@@ -24,7 +28,7 @@ function mount(inEl, outEl) {
   outEl.innerHTML = `
     <div class="xcard"><h6><span>MapNLA on the window</span></h6><div class="x wd-x" data-k="m"></div></div>
     <div class="xcard dim"><h6><span>Unaligned NLA, for comparison</span></h6><div class="x wd-x" data-k="u"></div></div>
-    <div class="wd-note"><span class="emph">Bold: phrases that ${esc(D.judge)} marks as visible in the window.</span></div>`;
+    <div class="wd-note"><span class="emph">${esc(D.judge)} scores each clause against the window: <span class="cl s3">names something in it</span> <span class="cl s2">related to it</span></span></div>`;
   const photo = inEl.querySelector(".wd-photo"), img = photo.querySelector("img"), box = photo.querySelector(".wd-win");
 
   function showImage() {
@@ -36,7 +40,7 @@ function mount(inEl, outEl) {
     const w = win(); if (!w) return;
     const [x, y, ww, hh] = w.b;
     Object.assign(box.style, { left: x * 100 + "%", top: y * 100 + "%", width: ww * 100 + "%", height: hh * 100 + "%" });
-    outEl.querySelectorAll(".wd-x").forEach(t => { const e = w[t.dataset.k]; t.innerHTML = marked(e.t, e.sp); t.scrollTop = 0; });
+    outEl.querySelectorAll(".wd-x").forEach(t => { const e = w[t.dataset.k]; t.innerHTML = shaded(e.t, e.cl); t.scrollTop = 0; });
     inEl.querySelector(".wd-objs").innerHTML = `In the window: ${w.o.map(o => `<b>${esc(o)}</b>`).join(", ") || "nothing listed"}`;
   }
   function moveTo(e) {
