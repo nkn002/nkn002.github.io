@@ -24,7 +24,7 @@ function mount(inEl, outEl) {
   outEl.innerHTML = `
     <div class="xcard"><h6><span>MapNLA on the window</span></h6><div class="x wd-x" data-k="m"></div></div>
     <div class="xcard dim"><h6><span>Unaligned NLA, for comparison</span></h6><div class="x wd-x" data-k="u"></div></div>
-    <div class="wd-note"><span class="emph">Bold: phrases that ${esc(D.judge)} marks as visible in the window. Scroll a text to read all of it.</span></div>`;
+    <div class="wd-note"><span class="emph">Bold: phrases that ${esc(D.judge)} marks as visible in the window.</span></div>`;
   const photo = inEl.querySelector(".wd-photo"), img = photo.querySelector("img"), box = photo.querySelector(".wd-win");
 
   function showImage() {
