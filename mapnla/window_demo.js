@@ -6,12 +6,12 @@ if (!D) return;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const st = { img: 0, r: D.images[0].start[0], c: D.images[0].start[1] };
 
-const LABEL = { 3: "Names something in the window", 2: "Related to the window" };
-function shaded(text, clauses) {
+const LABEL = { window: "In the window", image: "Elsewhere in the image", relevant: "Relevant to the window" };
+function shaded(text, spans) {
   let out = "", at = 0;
-  for (const [a, b, s, th] of clauses) {
-    if (a < at || !(s >= 2)) continue;
-    out += esc(text.slice(at, a)) + `<span class="cl s${s}" title="${LABEL[s]}${th ? ": " + esc(th) : ""}">` + esc(text.slice(a, b)) + "</span>"; at = b;
+  for (const [a, b, c] of spans) {
+    if (a < at || !LABEL[c]) continue;
+    out += esc(text.slice(at, a)) + `<span class="ph ${c}" title="${LABEL[c]}">` + esc(text.slice(a, b)) + "</span>"; at = b;
   }
   return out + esc(text.slice(at));
 }
@@ -28,7 +28,7 @@ function mount(inEl, outEl) {
   outEl.innerHTML = `
     <div class="xcard"><h6><span>MapNLA on the window</span></h6><div class="x wd-x" data-k="m"></div></div>
     <div class="xcard dim"><h6><span>Unaligned NLA, for comparison</span></h6><div class="x wd-x" data-k="u"></div></div>
-    <div class="wd-note"><span class="emph">${esc(D.scorer)} marks the words that <span class="cl s3">name something in the window</span> or are <span class="cl s2">related to it</span></span></div>`;
+    <div class="wd-note"><span class="emph">${esc(D.marker)} marks phrases <span class="ph window">in the window</span> <span class="ph image">elsewhere in the image</span> <span class="ph relevant">relevant to the window</span></span></div>`;
   const photo = inEl.querySelector(".wd-photo"), img = photo.querySelector("img"), box = photo.querySelector(".wd-win");
 
   function showImage() {
@@ -40,7 +40,7 @@ function mount(inEl, outEl) {
     const w = win(); if (!w) return;
     const [x, y, ww, hh] = w.b;
     Object.assign(box.style, { left: x * 100 + "%", top: y * 100 + "%", width: ww * 100 + "%", height: hh * 100 + "%" });
-    outEl.querySelectorAll(".wd-x").forEach(t => { const e = w[t.dataset.k]; t.innerHTML = shaded(e.t, e.cl); t.scrollTop = 0; });
+    outEl.querySelectorAll(".wd-x").forEach(t => { const e = w[t.dataset.k]; t.innerHTML = shaded(e.t, e.sp); t.scrollTop = 0; });
     inEl.querySelector(".wd-objs").innerHTML = `In the window: ${w.o.map(o => `<b>${esc(o)}</b>`).join(", ") || "nothing listed"}`;
   }
   function moveTo(e) {

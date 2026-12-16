@@ -654,7 +654,8 @@ html { scroll-behavior: auto; }
 .wd-objs b { color: var(--ink); font-weight: 600; }
 .wd-note { display: flex; justify-content: flex-end; margin-top: 10px; }
 .wd-note .emph { white-space: normal; text-align: right; line-height: 1.6; }
-.cl { border-radius: 2px; -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: 0 1px; }
-.cl.s3 { background: rgba(229, 114, 0, .36); }
-.cl.s2 { background: rgba(229, 114, 0, .10); }
-.wd-note .cl { color: var(--ink); white-space: nowrap; margin-left: 4px; }
+.ph { border-radius: 2px; -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: 0 1px; }
+.ph.window { background: #E57200; color: #fff; }
+.ph.image { background: rgba(73, 94, 157, .20); color: #111; }
+.ph.relevant { background: rgba(229, 114, 0, .22); color: #111; }
+.wd-note .ph { white-space: nowrap; margin-left: 6px; }

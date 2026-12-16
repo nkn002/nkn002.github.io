@@ -326,7 +326,7 @@ function initCases() {
   const n = (v, f) => `<span class="num">${fmt(v, f)}</span>`;
   const CASES = [
     { label: "Interactive demo", jump: "#recognition",
-      mini: `<img src="assets/img/r${bird.i}_t.jpg" alt=""><span class="tagc show">move the window</span>`,
+      mini: `<img src="assets/img/demo_thumb.png" alt="">`,
       sum: `Move the pointer over the image. MapNLA explains Qwen2.5-VL-7B's activations under the window, and the unaligned NLA explains the same activations for comparison.`,
       win: true },
     { label: "A Gemma VLM", jump: "#recognition",
