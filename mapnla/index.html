@@ -55,7 +55,6 @@
       <li><a href="#nla"><span>1</span>Introduction</a></li>
       <li><a href="#method"><span>2</span>Fitting the two maps</a></li>
       <li><a href="#recognition"><span>3</span>Naming the object</a></li>
-      <li><a href="#explore" class="sub"><span></span>Example explanations</a></li>
       <li><a href="#replacement"><span>4</span>Changing the image</a></li>
       <li><a href="#steering"><span>5</span>Steering the VLM</a></li>
       <li><a href="#limits"><span>6</span>Limitations</a></li>
@@ -119,7 +118,7 @@
     <!-- 3 RQ1 -->
     <section>
       <div class="sec-head" id="recognition">
-        <h2>MapNLA explanations name the object in a region</h2></div>
+        <h2>MapNLA explanations name the region's object</h2></div>
       <p><b>Experiment.</b> We compare the frozen NLA with and without the AV-map on the same <span class="num" data-v="meta.n_regions" data-f="int">1,560</span> COCO regions. An explanation is correct when it names the region's COCO object or a synonym from the CHAIR vocabulary. This metric checks only that the object appears in the text, not that the rest of the text is correct. None of the evaluation images contributes a phrase to the fit.</p>
       <p><b>Results.</b> Without alignment, the NLA names the object in only <span class="num" data-v="X.un5" data-f="1">0.5</span>% of regions on five of the six mapped VLMs. On the six mapped VLMs, the AV-map raises the mean from <span class="num" data-v="X.un6" data-f="1">11.4</span>% to <span class="num" data-v="X.map6" data-f="1">73.9</span>%. Including Gemma-3-12B, which is the Gemma NLA's own model and uses no map, the mean over all seven VLMs rises from <span class="num" data-v="recog_mean.unaligned" data-f="2">21.45</span>% to <span class="num" data-v="recog_mean.mapnla" data-f="2">75.03</span>% (+<span class="num" data-v="X.gain" data-f="2">53.58</span> points). A map fitted on shuffled pairs reaches only <span class="num" data-v="controls.shuffled" data-f="1">2.5</span>%, i.e., the gain comes from the learned pairing.</p>
       <aside class="note">The unaligned NLA has no fitted parameters. It feeds the VLM activation to the AV unchanged when the widths match, and truncates or zero-pads it otherwise.</aside>
@@ -127,17 +126,8 @@
       <aside class="note">Each NLA reads VLMs from its own family. The Qwen NLA (layer 20) reads the four Qwen VLMs, and the Gemma NLA (layer 32) the three Gemma VLMs. We align each VLM at a layer of about the same relative depth: <span data-v="X.layers" data-f="str">Qwen2.5-VL-7B 20, Qwen2.5-VL-3B 26, Qwen2.5-VL-32B 46, Qwen3-VL-8B 26, Gemma-3-12B 32, Gemma-3-4B 24, Gemma-4-12B 32</span>.</aside>
       <figure class="wide fig">
         <div class="fig-card chart" id="recogChart"></div>
-        <figcaption><b>Every mapped VLM gains.</b> Share of <span class="num" data-v="meta.n_regions" data-f="int">1,560</span> COCO regions whose explanation names the object. The two controls are means over the six mapped VLMs. Click a row to open that VLM below.</figcaption>
+        <figcaption><b>Every mapped VLM gains.</b> Share of <span class="num" data-v="meta.n_regions" data-f="int">1,560</span> COCO regions whose explanation names the object. The two controls are means over the six mapped VLMs.</figcaption>
       </figure>
-    </section>
-
-    <!-- 3.1 explorer -->
-    <section>
-      <div class="sec-head" id="explore" style="margin-top:48px">
-        <h3>Example explanations</h3></div>
-      <p>We show the full explanations for the bird and for <span class="num" data-v="meta.n_pick" data-f="int">24</span> test regions drawn at random, on every VLM. On Qwen2.5-VL-7B, MapNLA misses the object in <span class="num" data-v="X.miss7b" data-f="int">5</span> of these <span class="num" data-v="X.n_shown" data-f="int">25</span> regions.</p>
-      <aside class="note">Explanations use greedy decoding and stop at <span class="num" data-v="meta.max_new_tokens" data-f="int">170</span> new tokens, so many end mid-sentence.</aside>
-      <div class="wide fig-card explorer" id="explorer"></div>
     </section>
 
     <!-- 4 RQ2 -->

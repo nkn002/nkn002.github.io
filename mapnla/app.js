@@ -12,9 +12,7 @@ const X = {
   n_lines: D.meta.n_regions * ORDER.length,
   un5: mean(MAPPED.filter(t => t !== "7b").map(t => REC[t].unaligned.mean)),
   map6: mean(MAPPED.map(t => REC[t].mapnla.mean)),
-  n_shown: D.regions.length,
   ds_n: +Object.keys(D.more.datasize).sort((a, b) => a - b)[0],
-  miss7b: D.regions.filter(r => !r.reads["7b"].m.hit).length,
   gain: D.recog_mean.mapnla - D.recog_mean.unaligned,
   un6: mean(MAPPED.map(t => REC[t].unaligned.mean)),
   layers: D.vlms.map(v => `${v.model} ${v.layer}`).join(", "),
@@ -77,11 +75,6 @@ function verdict(hit, word, newObj) {
 function card(title, e, word, cls = "", extra = "") {
   return `<div class="card ${cls}"><h5>${title}${verdict(e.hit, word)}</h5><div class="text">${marked(e.t, e.sp)}</div>${extra}</div>`;
 }
-function readCards(r, tg) {
-  const e = r.reads[tg];
-  if (VLM[tg].own) return `<div class="cols one">${card("Gemma NLA on its own model · no map", e.u, r.own, "map")}</div>`;
-  return `<div class="cols">${card("Unaligned NLA", e.u, r.own)}${card("MapNLA", e.m, r.own, "map")}</div>`;
-}
 function vlmSeg(cur, opts = {}) {
   const tags = opts.tags || ORDER, groups = [["Qwen NLA", tags.filter(t => VLM[t].family === "Qwen")], ["Gemma NLA", tags.filter(t => VLM[t].family === "Gemma")]];
   return `<div class="seg" role="group" aria-label="VLM">` + groups.map(([g, ts]) => `<span class="grp">${g}</span>` + ts.map(t => `<button type="button" data-vlm="${t}" aria-pressed="${t === cur}">${VLM[t].model}${opts.suffix ? opts.suffix(t) : ""}</button>`).join("")).join("") + `</div>`;
@@ -99,24 +92,6 @@ function initExample() {
   $("#nlaExcerpt").textContent = "“" + (cut > 0 ? m.slice(0, cut + 1) : m.slice(0, 160)) + " …”";
 }
 
-function initExplorer() {
-  const root = $("#explorer");
-  function render() {
-    const tg = state.vlm, r = D.regions[state.region];
-    root.innerHTML = `<div class="ex-ctl">${vlmSeg(tg)}</div>
-      <div class="strip" role="group" aria-label="Regions">${D.regions.map((q, k) => {
-        const e = q.reads[tg], u = e.u.hit, m = (e.m || e.u).hit;
-        return `<button type="button" class="thumb" data-k="${k}" aria-pressed="${k === state.region}" title="${esc(q.own)}"><img src="assets/img/r${q.i}_t.jpg" alt="${esc(q.own)}" loading="lazy"><small><em>${esc(q.own)}</em><span class="dots">${VLM[tg].own ? "" : `<i class="${u ? "yu" : "n"}" title="unaligned"></i>`}<i class="${m ? "y" : "n"}" title="MapNLA"></i></span></small></button>`;
-      }).join("")}</div>
-      <div class="ex-body"><div>${photo(r)}<div class="photo-cap">Region ${state.region + 1} of ${D.regions.length} · COCO object: <b>${esc(r.own)}</b><br>${esc(VLM[tg].model)} · layer ${VLM[tg].layer} · read by the ${esc(VLM[tg].nla)} NLA</div></div>${readCards(r, tg)}</div>
-      <p class="cap" style="margin:12px 2px 0">Dots under each thumbnail: grey filled = the unaligned NLA names the object, orange filled = MapNLA names it, open = no mention.</p>`;
-    $$("[data-vlm]", root).forEach(b => b.addEventListener("click", () => setState({ vlm: b.dataset.vlm })));
-    $$(".thumb", root).forEach(b => b.addEventListener("click", () => setState({ region: +b.dataset.k })));
-    const on = $(".thumb[aria-pressed=true]", root); if (on) { const s = on.parentElement; s.scrollLeft = Math.max(0, on.offsetLeft - s.clientWidth / 2 + on.clientWidth / 2); }
-  }
-  state.listeners.push(render); render();
-}
-
 /* ------------------------------------------------------------------ RQ1 chart */
 function initRecogChart() {
   const root = $("#recogChart");
@@ -124,7 +99,7 @@ function initRecogChart() {
   const bar = (cls, v, dim = false, f = 2) => `<div class="track"><div class="b ${cls}" data-w="${v}" style="width:0"></div><span class="v ${dim ? "dim" : ""}" data-l="${v}" style="left:4px">${fmt(v, f)}</span></div>`;
   const vlmRow = t => {
     const R = REC[t];
-    return `<div class="lbl" data-row="${t}">${VLM[t].model}${VLM[t].own ? " †" : ""}</div><div class="row" data-row="${t}" tabindex="0">${bar("un", R.unaligned.mean)}${VLM[t].own ? `<div class="track"><span class="v dim" style="left:0">† the Gemma NLA's own model, no map</span></div>` : bar("map", R.mapnla.mean)}</div>`;
+    return `<div class="lbl" data-row="${t}">${VLM[t].model}${VLM[t].own ? " †" : ""}</div><div class="row" data-row="${t}">${bar("un", R.unaligned.mean)}${VLM[t].own ? `<div class="track"><span class="v dim" style="left:0">† the Gemma NLA's own model, no map</span></div>` : bar("map", R.mapnla.mean)}</div>`;
   };
   const ticks = [0, 25, 50, 75, 100];
   root.innerHTML = `<div class="chart-top"><div class="chart-title">Regions whose explanation names the COCO object (%) ↑</div><div class="legend"><span><i class="un"></i>Unaligned NLA</span><span><i class="map"></i>MapNLA</span><span><i class="ctl"></i>Control</span></div></div>
@@ -139,10 +114,8 @@ function initRecogChart() {
   new IntersectionObserver((es, ob) => { if (es.some(e => e.isIntersecting)) { ob.disconnect(); grow(); } }, { threshold: .3 }).observe(root);
   $$("#recogBars .row[data-row]").forEach(row => {
     const t = row.dataset.row, R = REC[t];
-    row.addEventListener("mousemove", ev => showTip(`<b>${VLM[t].model}</b><br>Unaligned NLA: ${fmt(R.unaligned.count, "int")} of ${fmt(R.unaligned.n, "int")} regions<br>${VLM[t].own ? "No map: this is the NLA's own model" : `MapNLA: ${fmt(R.mapnla.count, "int")} of ${fmt(R.mapnla.n, "int")} regions`}${VLM[t].own ? "" : `<br>Shuffled-pair control: ${pct(D.controls_per[t].shuffled, 1)} · random map: ${pct(D.controls_per[t].random, 1)}`}<br><i>Click to open in the explorer</i>`, ev.clientX, ev.clientY));
+    row.addEventListener("mousemove", ev => showTip(`<b>${VLM[t].model}</b><br>Unaligned NLA: ${fmt(R.unaligned.count, "int")} of ${fmt(R.unaligned.n, "int")} regions<br>${VLM[t].own ? "No map: this is the NLA's own model" : `MapNLA: ${fmt(R.mapnla.count, "int")} of ${fmt(R.mapnla.n, "int")} regions`}${VLM[t].own ? "" : `<br>Shuffled-pair control: ${pct(D.controls_per[t].shuffled, 1)} · random map: ${pct(D.controls_per[t].random, 1)}`}`, ev.clientX, ev.clientY));
     row.addEventListener("mouseleave", hideTip);
-    const open = () => { setState({ vlm: t }); $("#explore").scrollIntoView(); };
-    row.addEventListener("click", open); row.addEventListener("keydown", e => { if (e.key === "Enter") open(); });
   });
   $$("#recogBars .row[data-ctl]").forEach(row => {
     const k = row.dataset.ctl;
@@ -400,5 +373,5 @@ state.listeners.push(() => requestAnimationFrame(fadeTexts));
 
 if (window.katex) $$(".tex").forEach(e => katex.render(e.dataset.tex, e, { displayMode: e.tagName === "DIV", throwOnError: false }));
 
-initCases(); initExample(); initMethod(); initRecogChart(); initExplorer(); initReplacement(); initSteer(); initToc(); initBib(); requestAnimationFrame(fadeTexts); addEventListener("resize", fadeTexts);
+initCases(); initExample(); initMethod(); initRecogChart(); initReplacement(); initSteer(); initToc(); initBib(); requestAnimationFrame(fadeTexts); addEventListener("resize", fadeTexts);
 })();
