@@ -193,7 +193,7 @@ function initReplacement() {
     <div><div class="chart-top"><div class="chart-title">Explanations naming the new object (%) ↑ · mean of seven VLMs</div></div>
       <div class="bars" id="repBars">${row("Before (control)", "ctl", M.before, true)}${row("Unaligned NLA", "un", M.unaligned)}${row("MapNLA", "map", M.mapnla)}<div></div><div class="axis">${[0, 25, 50, 75, 100].map(v => `<span style="left:${v}%">${v}</span>`).join("")}</div></div></div>
     <div><div class="chart-top"><div class="chart-title">MapNLA naming the new object (%) ↑ · split by the VLM's answer</div></div>
-      <div class="bars" id="gapBars">${row("VLM names it", "map", M.vlm_new)}${row("VLM does not", "un", M.vlm_not)}<div></div><div class="axis">${[0, 25, 50, 75, 100].map(v => `<span style="left:${v}%">${v}</span>`).join("")}</div></div></div></div>`;
+      <div class="bars" id="gapBars">${row("Answer names it", "map", M.vlm_new)}${row("Answer does not", "un", M.vlm_not)}<div></div><div class="axis">${[0, 25, 50, 75, 100].map(v => `<span style="left:${v}%">${v}</span>`).join("")}</div></div></div></div>`;
   const grow = () => $$("#repChart .b").forEach(b => { b.style.width = b.dataset.w + "%"; b.nextElementSibling.style.left = `calc(${b.dataset.w}% + 6px)`; });
   new IntersectionObserver((es, ob) => { if (es.some(e => e.isIntersecting)) { ob.disconnect(); grow(); } }, { threshold: .3 }).observe(c);
   const per = k => ORDER.map(t => `${VLM[t].model}: ${fmt(REP[t][k], 1)}`).join("<br>");
@@ -321,25 +321,20 @@ function xcard(title, e, kinds, word, dim = false) {
     <button type="button" class="more" data-full="${id}">Show full explanation ▸</button><div class="full" id="${id}" hidden>${marked(e.t, e.sp.filter(x => kinds.includes(x[2])))}</div></div>`;
 }
 function initCases() {
-  const bird = D.regions[0], R7 = bird.reads["7b"], bear = D.cases["433"], kite = D.cases["676"], st = bird.steer;
+  const bird = D.regions[0], R7 = bird.reads["7b"], kite = D.cases["676"], st = bird.steer;
   const V = t => VLM[t];
   const n = (v, f) => `<span class="num">${fmt(v, f)}</span>`;
   const CASES = [
     { label: "Interactive demo", jump: "#recognition",
-      mini: `<img src="assets/img/demo_thumb.png" alt="">`,
-      sum: `Move the pointer over the image. MapNLA explains Qwen2.5-VL-7B's activations under the window, and the unaligned NLA explains the same activations for comparison.`,
+      mini: `<img class="fit" src="assets/img/demo_thumb.png" alt="">`,
+      sum: `Move the pointer over the image. MapNLA explains the VLM's activations under the window, and the unaligned NLA explains the same activations for comparison. The switch picks the VLM.`,
       win: true },
-    { label: "A Gemma VLM", jump: "#recognition",
-      mini: `<img src="assets/img/r${bear.i}_t.jpg" alt=""><span class="tagc y">polar ${esc(bear.own)} ✓</span>`,
-      sum: `The Gemma NLA reads Gemma-3-4B only through the map. Without it, this polar bear becomes an encyclopedic article.`,
-      reader: true, region: bear, tag: bear.tag, reads: bear.reads, word: bear.own, kinds: ["own"],
-      meta: `${V(bear.tag).model} · layer ${V(bear.tag).layer} · read by the ${V(bear.tag).nla} NLA` },
     { label: "Object replacement", jump: "#replacement",
       mini: `<img src="assets/img/r${bird.i}_swap_t.jpg" alt=""><span class="tagc y">${esc(bird.new)} ✓</span>`,
       sum: `We paste an airplane over the bird. The explanation now describes an aircraft.`,
       swap: true },
     { label: "Steering by editing", jump: "#steering",
-      mini: `<img src="assets/img/r${bird.i}_t.jpg" alt=""><span class="tagc show">“${esc(bird.own)}” → “${esc(bird.new)}”</span>`,
+      mini: `<img class="fit" src="assets/img/steer_thumb.png" alt="">`,
       sum: `We replace “${esc(bird.own)}” with “${esc(bird.new)}” in the explanation and change nothing in the image. Qwen2.5-VL-7B then answers “${esc(st.by_alpha["1.0"].edit.a)}”.`,
       steer: true },
     { label: "A look-alike error", jump: "#limits",

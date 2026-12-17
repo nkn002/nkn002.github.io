@@ -44,7 +44,7 @@
         <div class="case-col out"><div class="case-h out" id="caseOutH">Excerpted explanation</div><div class="case-out" id="caseOut"></div></div>
       </div>
     </div>
-    <figcaption><b>MapNLA names the boxed object in three of the four fixed cases and a look-alike object in the fourth.</b> In the first tab, move the window over the image to read the explanation of any region. Every text is verbatim, and the full texts also contain details that the image does not show.</figcaption>
+    <figcaption><b>MapNLA names the boxed object in two of the three fixed cases and a look-alike object in the third.</b> In the first tab, move the window over the image to read the explanation of any region. Every text is verbatim, and the full texts also contain details that the image does not show.</figcaption>
   </figure>
 </div>
 
@@ -144,8 +144,8 @@
     <section>
       <div class="sec-head" id="replacement">
         <h2>Explanations follow changes to the image</h2></div>
-      <p><b>Experiment.</b> An explanation could name the object from context alone, e.g., a bird on a branch. To test whether explanations follow the image, we paste a crop of a different object into the box, e.g., an airplane over the bird, and keep every other pixel fixed. We then explain the region again and ask the VLM to name the object in the box.</p>
-      <p><b>Results.</b> After the paste, explanations name the new object in <span class="num" data-v="rep_mean.mapnla" data-f="1">52.3</span>% of regions on average, compared to <span class="num" data-v="rep_mean.unaligned" data-f="1">14.5</span>% without alignment and <span class="num" data-v="rep_mean.before" data-f="1">1.6</span>% before the paste. Only <span class="num" data-v="rep_mean.keep" data-f="1">3.8</span>% still name the original object. Furthermore, explanations agree with the VLM. When the VLM itself names the pasted object, the explanation names it in <span class="num" data-v="rep_mean.vlm_new" data-f="1">81.8</span>% of regions, compared to <span class="num" data-v="rep_mean.vlm_not" data-f="1">25.0</span>% when the VLM does not (+<span class="num" data-v="X.gap" data-f="1">56.8</span> points). That is, explanations name the pasted object mostly when the VLM recognizes it.</p>
+      <p><b>Experiment.</b> An explanation could name the object from context alone, e.g., a bird on a branch. To test whether explanations follow the image, we paste a crop of a different object into the box, e.g., an airplane over the bird, and keep every other pixel fixed. We then explain the region again, ask the VLM to name the object in the box, and score its answer with the same word match as the explanations.</p>
+      <p><b>Results.</b> After the paste, explanations name the new object in <span class="num" data-v="rep_mean.mapnla" data-f="1">52.3</span>% of regions on average, compared to <span class="num" data-v="rep_mean.unaligned" data-f="1">14.5</span>% without alignment and <span class="num" data-v="rep_mean.before" data-f="1">1.6</span>% before the paste. Only <span class="num" data-v="rep_mean.keep" data-f="1">3.8</span>% still name the original object. Furthermore, explanations agree with the VLM's answer. When the VLM's answer names the pasted object, the explanation names it in <span class="num" data-v="rep_mean.vlm_new" data-f="1">81.8</span>% of regions, compared to <span class="num" data-v="rep_mean.vlm_not" data-f="1">25.0</span>% when the answer does not (+<span class="num" data-v="X.gap" data-f="1">56.8</span> points). When the answer misses the pasted object, the explanation names that answer in <span class="num">30.9</span>% of regions, compared to <span class="num">4.7</span>% for another region's answer.</p>
       <aside class="note">The pasted crop comes from a box of similar shape in another COCO image. Its category is absent from the original image.</aside>
       <figure class="wide fig">
         <div class="fig-card explorer" id="replaceFig"></div>
@@ -153,7 +153,7 @@
       </figure>
       <figure class="wide fig">
         <div class="fig-card chart" id="repChart"></div>
-        <figcaption><b>Explanations name the pasted object far more often when the VLM names it too.</b> Left: mean of seven VLMs, with the rate before the paste as a control. Right: the same rate for MapNLA, split by the VLM's own answer.</figcaption>
+        <figcaption><b>Explanations name the pasted object far more often when the VLM's answer names it.</b> Left: mean of seven VLMs, with the rate before the paste as a control. Right: the same rate for MapNLA, split by whether the VLM's answer names the pasted object.</figcaption>
       </figure>
     </section>
 
