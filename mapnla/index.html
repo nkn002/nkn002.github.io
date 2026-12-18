@@ -35,9 +35,9 @@
 </section>
 
 <div class="cases-wrap" id="cases">
+  <h2 class="demo-title" id="demo">Interactive demo</h2>
   <figure class="fig">
     <div class="cases">
-      <div class="case-sum" id="caseSum"></div>
       <div class="case-body">
         <div class="case-col"><div class="case-h" id="caseInH">Image</div><div class="case-in" id="caseIn"></div><div class="case-foot"><a class="jump" id="caseJump" href="#recognition">Jump to section ↓</a></div></div>
         <div class="case-col out"><div class="case-h out" id="caseOutH">Explanations of the window</div><div class="case-out" id="caseOut"></div></div>
@@ -45,12 +45,18 @@
     </div>
     <figcaption><b>MapNLA's explanation names what lies under the window.</b> Move the window over the image to read the explanation of any region. Every text is verbatim, and the full texts also contain details that the image does not show.</figcaption>
   </figure>
+  <nav class="jumps" aria-label="Other results">
+    <a class="jump-card" href="#replacement"><span class="mini"><img src="assets/img/r280_swap_t.jpg" alt=""></span><span class="lab">Object replacement <i>↓</i></span></a>
+    <a class="jump-card" href="#steering"><span class="mini"><img class="fit" src="assets/img/steer_thumb.png" alt=""></span><span class="lab">Steering by editing <i>↓</i></span></a>
+    <a class="jump-card" href="#limits"><span class="mini"><img src="assets/img/r676_t.jpg" alt=""></span><span class="lab">A look-alike error <i>↓</i></span></a>
+  </nav>
 </div>
 
 <div class="layout">
   <nav class="toc" aria-label="Contents">
     <h4>Contents</h4>
     <ol>
+      <li><a href="#demo"><span>·</span>Interactive demo</a></li>
       <li><a href="#nla"><span>1</span>Introduction</a></li>
       <li><a href="#method"><span>2</span>Fitting the two maps</a></li>
       <li><a href="#recognition"><span>3</span>Naming the object</a></li>

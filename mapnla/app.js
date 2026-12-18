@@ -288,7 +288,6 @@ function excerpt(text, spans, kinds) {
   return (a > 0 ? "… " : "") + marked(text.slice(a, b), local) + (b < text.length ? " …" : "");
 }
 function initCases() {
-  $("#caseSum").textContent = "Move the pointer over the image. MapNLA explains the VLM's activations under the window, and the unaligned NLA explains the same activations for comparison. The switch picks the VLM.";
   window.MapNLAWindow.mount($("#caseIn"), $("#caseOut"));
 }
 

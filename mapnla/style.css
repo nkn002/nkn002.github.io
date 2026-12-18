@@ -665,3 +665,15 @@ html { scroll-behavior: auto; }
 .ph.image { background: rgba(73, 94, 157, .20); color: #111; }
 .ph.relevant { background: rgba(229, 114, 0, .22); color: #111; }
 .wd-note .ph { white-space: nowrap; margin-left: 6px; }
+
+/* interactive demo heading, and thumbnail links to the other results under the demo */
+.demo-title { margin: 8px 0 14px; }
+.jumps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 22px 0 0; }
+.jump-card { display: block; text-decoration: none; color: var(--ink-2); border: 1px solid var(--hair); border-radius: 6px; overflow: hidden; background: #fff; transition: border-color .15s; }
+.jump-card:hover { border-color: var(--ink-3); color: var(--ink); }
+.jump-card .mini { display: block; height: 128px; background: #fff; border-bottom: 1px solid var(--hair); }
+.jump-card .mini img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.jump-card .mini img.fit { object-fit: contain; }
+.jump-card .lab { display: flex; justify-content: space-between; gap: 8px; padding: 10px 12px; font: 500 14px/1.3 var(--f-sans); }
+.jump-card .lab i { font-style: normal; color: var(--ink-3); }
+@media (max-width: 640px) { .jumps { grid-template-columns: minmax(0, 1fr); } .jump-card .mini { height: 150px; } }
