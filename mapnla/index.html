@@ -37,14 +37,13 @@
 <div class="cases-wrap" id="cases">
   <figure class="fig">
     <div class="cases">
-      <div class="case-tabs" role="tablist" aria-label="Cases" id="caseTabs"></div>
       <div class="case-sum" id="caseSum"></div>
       <div class="case-body">
-        <div class="case-col"><div class="case-h" id="caseInH">Input</div><div class="case-in" id="caseIn"></div><div class="case-foot"><a class="jump" id="caseJump" href="#recognition">Jump to section ↓</a></div></div>
-        <div class="case-col out"><div class="case-h out" id="caseOutH">Excerpted explanation</div><div class="case-out" id="caseOut"></div></div>
+        <div class="case-col"><div class="case-h" id="caseInH">Image</div><div class="case-in" id="caseIn"></div><div class="case-foot"><a class="jump" id="caseJump" href="#recognition">Jump to section ↓</a></div></div>
+        <div class="case-col out"><div class="case-h out" id="caseOutH">Explanations of the window</div><div class="case-out" id="caseOut"></div></div>
       </div>
     </div>
-    <figcaption><b>MapNLA names the boxed object in two of the three fixed cases and a look-alike object in the third.</b> In the first tab, move the window over the image to read the explanation of any region. Every text is verbatim, and the full texts also contain details that the image does not show.</figcaption>
+    <figcaption><b>MapNLA's explanation names what lies under the window.</b> Move the window over the image to read the explanation of any region. Every text is verbatim, and the full texts also contain details that the image does not show.</figcaption>
   </figure>
 </div>
 
@@ -166,7 +165,7 @@
     <section>
       <div class="sec-head" id="limits">
         <h2>Limitations</h2></div>
-      <p>First, MapNLA explanations can name objects the image does not show, as those of the released NLAs do on text. For example, the explanation of a kite describes a colorful umbrella (first figure). An explanation should therefore be verified, e.g., with the paste and edit tests above. Second, steering depends on the layer. On Qwen2.5-VL-7B at α = 1, it succeeds in <span class="num" data-v="more.layer_steer.L7" data-f="1">52.4</span>% and <span class="num" data-v="more.layer_steer.L14" data-f="1">54.7</span>% of regions at layers 7 and 14, but in <span class="num" data-v="more.layer_steer.L27" data-f="1">0.0</span>% at the last layer, where the real-image-edit direction fails too. Third, we test each NLA only with VLMs of its own family. Mapping a VLM into an NLA of another family would test whether the result holds across families.</p>
+      <p>First, MapNLA explanations can name objects the image does not show, as those of the released NLAs do on text. For example, the explanation of a kite describes a colorful umbrella. An explanation should therefore be verified, e.g., with the paste and edit tests above. Second, steering depends on the layer. On Qwen2.5-VL-7B at α = 1, it succeeds in <span class="num" data-v="more.layer_steer.L7" data-f="1">52.4</span>% and <span class="num" data-v="more.layer_steer.L14" data-f="1">54.7</span>% of regions at layers 7 and 14, but in <span class="num" data-v="more.layer_steer.L27" data-f="1">0.0</span>% at the last layer, where the real-image-edit direction fails too. Third, we test each NLA only with VLMs of its own family. Mapping a VLM into an NLA of another family would test whether the result holds across families.</p>
       <p><b>Reading is robust to the data size, the layer and the input.</b> Fitting on <span class="num" data-v="X.ds_n" data-f="int">1,566</span> phrases gives <span class="num" data-v="more.datasize.1566" data-f="1">80.8</span>% object recognition on Qwen2.5-VL-7B, compared to <span class="num" data-v="more.datasize.12534" data-f="1">82.1</span>% with all <span class="num" data-v="meta.n_train" data-f="int">12,534</span>. Refitted at layers 7, 14, 21 and 27, the map reaches <span class="num" data-v="more.layers.L7" data-f="1">83.0</span>%, <span class="num" data-v="more.layers.L14" data-f="1">84.4</span>%, <span class="num" data-v="more.layers.L21" data-f="1">82.4</span>% and <span class="num" data-v="more.layers.L27" data-f="1">82.1</span>%. Pooled over a whole Flickr30k image, the CAPTURE score against human captions rises from <span class="num" data-v="more.capture.unaligned" data-f="2">12.96</span> to <span class="num" data-v="more.capture.mapnla" data-f="2">36.99</span>.</p>
       <p>MapNLA lets researchers reuse a released NLA to inspect and edit what a VLM represents in an image region, without training a new NLA for each VLM.</p>
     </section>

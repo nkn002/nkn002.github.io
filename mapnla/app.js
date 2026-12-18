@@ -287,84 +287,10 @@ function excerpt(text, spans, kinds) {
   const local = sp.filter(([x, y]) => x >= a && y <= b).map(([x, y, kk]) => [x - a, y - a, kk]);
   return (a > 0 ? "… " : "") + marked(text.slice(a, b), local) + (b < text.length ? " …" : "");
 }
-function xcard(title, e, kinds, word, dim = false) {
-  const id = "x" + Math.random().toString(36).slice(2, 8);
-  const v = verdict(e.hit, word);
-  return `<div class="xcard ${dim ? "dim" : ""}"><h6><span>${title}</span>${v}</h6><div class="x">${excerpt(e.t, e.sp, kinds)}</div>
-    <button type="button" class="more" data-full="${id}">Show full explanation ▸</button><div class="full" id="${id}" hidden>${marked(e.t, e.sp.filter(x => kinds.includes(x[2])))}</div></div>`;
-}
 function initCases() {
-  const bird = D.regions[0], R7 = bird.reads["7b"], kite = D.cases["676"], st = bird.steer;
-  const V = t => VLM[t];
-  const n = (v, f) => `<span class="num">${fmt(v, f)}</span>`;
-  const CASES = [
-    { label: "Interactive demo", jump: "#recognition",
-      mini: `<img class="fit" src="assets/img/demo_thumb.png" alt="">`,
-      sum: `Move the pointer over the image. MapNLA explains the VLM's activations under the window, and the unaligned NLA explains the same activations for comparison. The switch picks the VLM.`,
-      win: true },
-    { label: "Object replacement", jump: "#replacement",
-      mini: `<img src="assets/img/r${bird.i}_swap_t.jpg" alt=""><span class="tagc y">${esc(bird.new)} ✓</span>`,
-      sum: `We paste an airplane over the bird. The explanation now describes an aircraft.`,
-      swap: true },
-    { label: "Steering by editing", jump: "#steering",
-      mini: `<img class="fit" src="assets/img/steer_thumb.png" alt="">`,
-      sum: `We replace “${esc(bird.own)}” with “${esc(bird.new)}” in the explanation and change nothing in the image. Qwen2.5-VL-7B then answers “${esc(st.by_alpha["1.0"].edit.a)}”.`,
-      steer: true },
-    { label: "A look-alike error", jump: "#limits",
-      mini: `<img src="assets/img/r${kite.i}_t.jpg" alt=""><span class="tagc n">umbrella ✗</span>`,
-      sum: `The explanation of this ${esc(kite.own)} describes a colorful umbrella. MapNLA names a look-alike object here.`,
-      reader: true, region: kite, tag: kite.tag, reads: kite.reads, word: kite.own, kinds: ["own", "bad"], start: "m",
-      meta: `${V(kite.tag).model} · layer ${V(kite.tag).layer}` },
-  ];
-  const tabs = $("#caseTabs");
-  tabs.innerHTML = CASES.map((c, i) => `<button type="button" class="ctab" role="tab" aria-selected="${i === 0}" data-i="${i}">${c.mini.startsWith("<div") ? c.mini : `<div class="mini">${c.mini}</div>`}<span class="lab">${c.label}</span></button>`).join("");
-  let cur = 0, reader = "m", side = "after", ai = AL7.indexOf("1.0");
-  function wireMore(root) { $$("button.more", root).forEach(b => b.addEventListener("click", () => { const f = $("#" + b.dataset.full); f.hidden = !f.hidden; b.textContent = f.hidden ? "Show full explanation ▸" : "Hide full explanation ▾"; })); }
-  function render() {
-    const c = CASES[cur]; $$(".ctab", tabs).forEach((b, i) => b.setAttribute("aria-selected", String(i === cur)));
-    $("#caseSum").innerHTML = c.sum; $("#caseJump").setAttribute("href", c.jump);
-    const inp = $("#caseIn"), out = $("#caseOut");
-    if (c.win) {
-      $("#caseInH").textContent = "Image"; $("#caseOutH").textContent = "Explanations of the window";
-      window.MapNLAWindow.mount(inp, out);
-    } else if (c.reader) {
-      $("#caseInH").textContent = "Image region"; $("#caseOutH").textContent = "Excerpted explanation";
-      inp.innerHTML = `${photo(c.region, "orig", true, false, 290)}<div class="row"><span class="meta">${c.meta}</span></div>`;
-      const e = c.reads[reader], other = c.reads[reader === "m" ? "u" : "m"];
-      out.innerHTML = xcard(`${reader === "m" ? "MapNLA" : "Unaligned NLA"} on the boxed ${esc(c.word)}`, e, c.kinds, c.word) + xcard(`${reader === "m" ? "Unaligned NLA" : "MapNLA"}, for comparison`, other, c.kinds, c.word, true)
-        + `<div style="display:flex;justify-content:flex-end"><span class="emph">Bold: words the matcher reads as an object name</span></div>`;
-      $$("[data-r]", inp).forEach(b => b.addEventListener("click", () => { reader = b.dataset.r; render(); }));
-    } else if (c.swap) {
-      $("#caseInH").textContent = "Image region"; $("#caseOutH").textContent = "Excerpted explanation";
-      const r = bird, e = r.reads["7b"];
-      inp.innerHTML = `${photo(r, side === "after" ? "swap" : "orig", true, false, 290)}<div class="row"><div class="seg" role="group" aria-label="Image"><button type="button" data-s="before" aria-pressed="${side === "before"}">Before: ${esc(r.own)}</button><button type="button" data-s="after" class="map" aria-pressed="${side === "after"}">After: ${esc(r.new)} pasted in</button></div><span class="meta">${V("7b").model} · layer ${V("7b").layer}</span></div>
-        <p class="hint">Switch the image to read MapNLA's explanation before and after the replacement.</p>`;
-      const ex = side === "after" ? e.ms : e.m, word = side === "after" ? r.new : r.own;
-      out.innerHTML = xcard(`MapNLA ${side === "after" ? "after" : "before"} the replacement`, ex, side === "after" ? ["new"] : ["own"], word)
-        + `<div style="display:flex;justify-content:flex-end"><span class="emph">Bold: words the matcher reads as an object name</span></div>`;
-      $$("[data-s]", inp).forEach(b => b.addEventListener("click", () => { side = b.dataset.s; render(); }));
-    } else if (c.steer) {
-      $("#caseInH").textContent = "Edited explanation"; $("#caseOutH").textContent = "Answers of Qwen2.5-VL-7B";
-      const m = R7.m, ed = st.edit, a = AL7[ai], row = st.by_alpha[a];
-      inp.innerHTML = `<div class="xcard dim"><h6><span>MapNLA's explanation</span></h6><div class="x">${excerpt(m.t, m.sp, ["own"])}</div></div>
-        <div class="xcard"><h6><span>Edited: every “${esc(bird.own)}” becomes “${esc(bird.new)}”</span></h6><div class="x">${excerpt(ed.t, ed.sp, ["new"])}</div></div>
-        <p class="meta" style="margin:4px 0 0">The AR and the AR-map rebuild both texts in the VLM's layer-${V("7b").layer} space. Their normalized difference is added to every image token, scaled by α.</p>`;
-      const cell = x => x == null ? `<span class="ans na">not editable</span>` : `<span class="ans ${x.hit ? "y" : ""}">${esc(x.a)}</span>`;
-      out.innerHTML = `<div class="row" style="display:flex;align-items:center;gap:12px;margin-bottom:10px"><span class="meta">α</span><div class="seg" role="group" aria-label="Strength">${AL7.map((x, i) => `<button type="button" data-a="${i}" aria-pressed="${i === ai}">${+x}</button>`).join("")}</div></div>
-        <p class="q" style="margin:0 0 10px">The VLM sees the red box and the question “${esc(st.q)}”</p>
-        <div class="answers"><span class="k">No steering</span><span class="ans">${esc(st.own_answer)}</span>
-        <span class="k">+ direction from the edited explanation</span>${cell(row.edit)}
-        <span class="k">+ real image edit · reference</span>${cell(row.real)}
-        <span class="k">+ random direction · control</span>${cell(row.random)}</div>`;
-      $$("[data-a]", out).forEach(b => b.addEventListener("click", () => { ai = +b.dataset.a; render(); }));
-    }
-    wireMore(out);
-  }
-  $$(".ctab", tabs).forEach(b => b.addEventListener("click", () => { cur = +b.dataset.i; const c = CASES[cur]; reader = c.start || "m"; side = "after"; render(); }));
-  tabs.addEventListener("keydown", e => { if (e.key === "ArrowRight" || e.key === "ArrowLeft") { cur = (cur + (e.key === "ArrowRight" ? 1 : -1) + CASES.length) % CASES.length; render(); $$(".ctab", tabs)[cur].focus(); } });
-  render();
+  $("#caseSum").textContent = "Move the pointer over the image. MapNLA explains the VLM's activations under the window, and the unaligned NLA explains the same activations for comparison. The switch picks the VLM.";
+  window.MapNLAWindow.mount($("#caseIn"), $("#caseOut"));
 }
-const AL7 = ["0.1", "0.5", "1.0", "2.0"];
 
 /* Fade the bottom of a long explanation until it is scrolled to the end. */
 function fadeTexts() { $$(".text").forEach(t => t.classList.toggle("fade", t.scrollHeight > t.clientHeight + 4 && t.scrollTop + t.clientHeight < t.scrollHeight - 4)); }
