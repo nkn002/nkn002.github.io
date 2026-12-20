@@ -677,3 +677,26 @@ html { scroll-behavior: auto; }
 .jump-card .lab { display: flex; justify-content: space-between; gap: 8px; padding: 10px 12px; font: 500 14px/1.3 var(--f-sans); }
 .jump-card .lab i { font-style: normal; color: var(--ink-3); }
 @media (max-width: 640px) { .jumps { grid-template-columns: minmax(0, 1fr); } .jump-card .mini { height: 150px; } }
+
+/* objects outside the region */
+#outsideChart { width: 100%; height: auto; display: block; overflow: visible; cursor: crosshair; touch-action: pan-y; }
+#outsideChart text { font-family: var(--f-mono); }
+#contextSvg { width: 100%; max-width: 760px; height: auto; display: block; overflow: visible; margin: 6px auto 0; }
+#contextSvg text { font-family: var(--f-sans); }
+#contextSvg .cbar { cursor: pointer; }
+#contextFig .text mark.own { box-shadow: inset 0 -1.5px 0 #999; }
+#contextFig .text mark.out { box-shadow: inset 0 -1.5px 0 var(--indigo); }
+.photo .obox { position: absolute; border: 2px dashed var(--indigo); border-radius: 2px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .65); pointer-events: none; }
+.photo .obox.new { border-color: var(--d-map); }
+.ctx-rows { display: grid; gap: 20px; }
+.ctx-row { display: grid; grid-template-columns: minmax(0, 250px) minmax(0, 1fr); gap: 22px; align-items: start; }
+.ctx-row + .ctx-row { border-top: 1px solid var(--rule); padding-top: 20px; }
+.ctx-row .card h5 { white-space: normal; }
+@media (max-width: 900px) { .ctx-row { grid-template-columns: minmax(0, 1fr); gap: 10px; } }
+.ctx-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 14px; font: 400 12.5px/1.3 var(--f-sans); color: var(--ink-3); }
+.ctx-legend b { font-weight: 600; color: var(--ink); box-shadow: inset 0 -1.5px 0 #999; }
+.ctx-legend b.out { box-shadow: inset 0 -1.5px 0 var(--indigo); }
+.ctx-legend b.new { box-shadow: inset 0 -1.5px 0 var(--d-map); }
+.jumps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 920px) { .jumps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .jumps { grid-template-columns: minmax(0, 1fr); } }

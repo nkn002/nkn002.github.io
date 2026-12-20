@@ -18,13 +18,15 @@ const X = {
   layers: D.vlms.map(v => `${v.model} ${v.layer}`).join(", "),
   gap: D.rep_mean.vlm_new - D.rep_mean.vlm_not,
   realgap: D.steer_mean.real - D.steer_mean.mapnla,
+  o_in: D.outside.layers.seven[0], o_third: D.outside.layers.seven[D.outside.layers.third], o_last: D.outside.layers.seven[D.outside.layers.seven.length - 1],
 };
 const C = { map: "#E57200", real: "#232D4B", un: "#8a7d68", unFill: "#cbc2b2", ctl: "#bdb4a5", ink: "#1e1a14", ink3: "#6b5e4a", rule: "rgba(30,26,20,.12)", indigo: "#2e3a6e", teal: "#2e7f9e" };
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const fmt = (v, f) => f === "str" ? String(v) : f === "int" ? Math.round(v).toLocaleString("en-US") : Number(v).toFixed(+f);
+const WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven"];
+const fmt = (v, f) => f === "str" ? String(v) : f === "word" ? (WORDS[v] || String(v)) : f === "int" ? Math.round(v).toLocaleString("en-US") : Number(v).toFixed(+f);
 const pct = (v, f = 2) => fmt(v, f) + "%";
 const get = path => path.split(".").reduce((o, k) => (o == null ? undefined : o[k]), { ...D, X });
 const h = (tag, attrs = {}, html = "") => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) { if (k === "cls") e.className = v; else e.setAttribute(k, v); } if (html) e.innerHTML = html; return e; };
@@ -228,6 +230,99 @@ function initSteer() {
   state.listeners.push(render); render();
 }
 
+/* ------------------------------------------------------------------ RQ4 */
+function initOutside() {
+  const O = D.outside, L = O.layers, n = L.depth.length, QW = C.indigo, GM = "#d4a030";
+  const signed = v => (v < 0 ? "−" : "+") + fmt(Math.abs(v), 1);
+
+  // the gap by depth
+  const root = $("#outsideFig"); let di = L.third;
+  const W = 560, H = 300, m = { l: 44, r: 18, t: 16, b: 40 }, y0 = -0.5, y1 = 4;
+  const x = d => m.l + d * (W - m.l - m.r), y = v => H - m.b - (v - y0) / (y1 - y0) * (H - m.t - m.b);
+  const depthName = i => i === 0 ? "At the input embeddings" : i === n - 1 ? "At the last layer" : `At ${Math.round(L.depth[i] * 100)}% of the depth`;
+  function chart() {
+    const pts = vs => vs.map((v, i) => x(L.depth[i]).toFixed(1) + "," + y(v).toFixed(1));
+    const line = (vs, col, w) => `<path d="M${pts(vs).join("L")}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round"/>`;
+    let g = "";
+    for (let v = 0; v <= y1; v += 1) g += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="${C.rule}"/><text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="${C.ink3}">${v}</text>`;
+    [[0, "Input"], [.25, "1/4"], [.5, "1/2"], [.75, "3/4"], [1, "Last"]].forEach(([d, t]) => g += `<text x="${x(d)}" y="${H - m.b + 18}" text-anchor="middle" font-size="12" fill="${C.ink}">${t}</text>`);
+    g += `<text x="${(m.l + W - m.r) / 2}" y="${H - 4}" text-anchor="middle" font-size="11.5" fill="${C.ink3}">VLM layer (share of the depth)</text>`;
+    g += `<line x1="${x(L.depth[di])}" x2="${x(L.depth[di])}" y1="${m.t}" y2="${H - m.b}" stroke="#b9b4aa" stroke-dasharray="3 3"/>`;
+    g += `<path d="M${pts(L.hi).join("L")}L${pts(L.lo).reverse().join("L")}Z" fill="${C.map}" opacity=".14"/>`;
+    g += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(0)}" y2="${y(0)}" stroke="${C.un}" stroke-width="2" stroke-dasharray="5 4"/><text x="${W - m.r}" y="${y(0) + 15}" text-anchor="end" font-size="10.5" fill="${C.ink3}">guess rate · control</text>`;
+    g += line(L.qwen, QW, 1.6) + line(L.gemma, GM, 1.6) + line(L.seven, C.map, 3);
+    g += L.seven.map((v, i) => `<circle cx="${x(L.depth[i])}" cy="${y(v)}" r="${i === di ? 5.5 : 3.2}" fill="${i === di ? C.map : "#ffffff"}" stroke="${C.map}" stroke-width="2"/>`).join("");
+    return `<svg id="outsideChart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Outside objects named above the guess rate, by depth">${g}</svg>`;
+  }
+  function readout() {
+    const rows = [["MapNLA · mean of seven VLMs", C.map, L.seven[di]], ["Four Qwen VLMs", QW, L.qwen[di]], ["Three Gemma VLMs", GM, L.gemma[di]]];
+    return `<div class="readout">${rows.map(([k, c, v]) => `<div><i style="background:${c}"></i><span>${k}</span><b>${signed(v)}</b></div>`).join("")}</div>
+      <p class="cap" style="margin-top:10px">${depthName(di)}, explanations name the outside object in ${fmt(L.hit[di], 1)}% of pairs, compared to a guess rate of ${fmt(L.control[di], 1)}% (95% interval of the gap: ${fmt(L.lo[di], 1)} to ${fmt(L.hi[di], 1)} points) · ${fmt(O.pairs, "int")} pairs</p>`;
+  }
+  function renderGap() {
+    root.innerHTML = `<div class="chart-top"><div class="chart-title">Outside objects named above the guess rate (points) ↑</div></div><div class="steer-grid"><div>${chart()}</div><div>${readout()}</div></div>`;
+    const svg = $("#outsideChart", root);
+    const pick = ev => { const rc = svg.getBoundingClientRect(), d = ((ev.clientX - rc.left) / rc.width * W - m.l) / (W - m.l - m.r); let k = 0; L.depth.forEach((v, i) => { if (Math.abs(v - d) < Math.abs(L.depth[k] - d)) k = i; }); if (k !== di) { di = k; renderGap(); } };
+    svg.addEventListener("pointermove", pick); svg.addEventListener("pointerdown", pick);
+  }
+  renderGap();
+
+  // one region in three images: each row pairs an image with the explanation of its box
+  const cf = $("#contextFig"), EX = O.examples, K = O.context, CN = { orig: "Original image", box: "Box only", swap: "Box in another image" }, CONDS = ["orig", "box", "swap"];
+  let tg = "7b", ri = 0;
+  const pos = bb => `left:${bb[0] * 100}%;top:${bb[1] * 100}%;width:${bb[2] * 100}%;height:${bb[3] * 100}%`;
+  const chips = e => { const a = [...e.old, ...e.new].map(esc); return a.length ? `<span class="verdict y">names the ${a.length > 1 ? a.slice(0, -1).join(", the ") + " and the " + a[a.length - 1] : a[0]}</span>` : `<span class="verdict n">names no outside object</span>`; };
+  function renderCtx() {
+    const r = EX[ri], e = r.reads[tg];
+    const row = c => {
+      const x = e[c];
+      const marks = c === "orig" ? x.old.flatMap(nm => (r.old_boxes[nm] || []).map(bb => `<div class="obox" style="${pos(bb)}"></div>`)) : c === "swap" ? x.new.flatMap(nm => (r.new_boxes[nm] || []).map(bb => `<div class="obox new" style="${pos(bb)}"></div>`)) : [];
+      const note = c === "orig" ? `Outside the box: ${r.old.length ? r.old.map(esc).join(", ") : "no scored object"}` : c === "box" ? "Everything outside the box is gray" : `New in this image: ${r.new.map(esc).join(", ")}`;
+      return `<div class="ctx-row"><div>
+          <div class="photo"><img src="assets/img/c${r.i}${c === "orig" ? "" : "_" + c}.jpg" alt="${CN[c]} with the region boxed" width="${r.W}" height="${r.H}" loading="lazy"><div class="box" style="${pos(r.box)}"></div>${marks.join("")}</div>
+          <div class="photo-cap">${note}</div></div>
+        <div class="card"><h5>${CN[c]}${chips(x)}</h5><div class="text">${marked(x.t, x.sp)}</div></div></div>`;
+    };
+    cf.innerHTML = `<div class="ex-ctl">${vlmSeg(tg, { tags: K.donors })}<div class="seg" role="group" aria-label="Region"><select data-ex aria-label="Region" style="border:0;background:transparent;font:500 13px/1.1 var(--f-sans);color:var(--ink);padding:6px 4px;max-width:220px">${EX.map((q, k) => `<option value="${k}" ${k === ri ? "selected" : ""}>${k + 1}. ${esc(q.own)}</option>`).join("")}</select></div></div>
+      <div class="ctx-legend"><span>Boxed object: <b>${esc(r.own)}</b></span><span>Underlined in blue: an <b class="out">object outside the box in the original image</b></span><span>in orange: an <b class="new">object of the new image</b></span></div>
+      <div class="ctx-rows">${CONDS.map(row).join("")}</div>`;
+    $$("[data-vlm]", cf).forEach(b => b.addEventListener("click", () => { tg = b.dataset.vlm; renderCtx(); }));
+    $("[data-ex]", cf).addEventListener("change", ev => { ri = +ev.target.value; renderCtx(); });
+  }
+  renderCtx();
+
+  // what the explanations name when only the surroundings change: change from the original image, with the prediction under each bar
+  const cc = $("#contextChart"), CW = 660, CH = 330, mm = { l: 62, r: 8, t: 50, b: 46 }, ylo = -4, yhi = 2.6;
+  const yy = v => mm.t + (yhi - v) / (yhi - ylo) * (CH - mm.t - mm.b), pw = (CW - mm.l - mm.r) / 2;
+  const cases = [["box", "Scene removed", "box alone on gray", { old: "fewer", new: "no change" }], ["swap", "Scene replaced", "box in another image", { old: "fewer", new: "more" }]];
+  const kinds = [["old", "Objects of the original scene", C.unFill, C.un], ["new", "Objects of the new scene", C.map, C.map]];
+  let g = `<text transform="translate(14 ${(mm.t + CH - mm.b) / 2}) rotate(-90)" text-anchor="middle" font-size="11.5" fill="${C.ink3}">Change in objects named, from the original image (points)</text>`;
+  for (let v = -3; v <= 2; v++) g += `<line x1="${mm.l}" x2="${CW - mm.r}" y1="${yy(v)}" y2="${yy(v)}" stroke="${C.rule}"/><text x="${mm.l - 8}" y="${yy(v) + 4}" text-anchor="end" font-size="11" fill="${C.ink3}">${v > 0 ? "+" + v : v < 0 ? "−" + -v : 0}</text>`;
+  cases.forEach(([cond, head, sub, expect], p) => {
+    const px = mm.l + p * pw;
+    g += `<text x="${px + pw / 2}" y="${mm.t - 26}" text-anchor="middle" font-size="13" fill="${C.ink}" font-weight="600">${head}</text><text x="${px + pw / 2}" y="${mm.t - 10}" text-anchor="middle" font-size="11" fill="${C.ink3}">(${sub})</text>`;
+    if (p) g += `<line x1="${px}" x2="${px}" y1="${mm.t - 4}" y2="${CH - mm.b + 4}" stroke="${C.rule}"/>`;
+    kinds.forEach(([key, label, fill, line], k) => {
+      const m = K.delta[cond][key], cx = px + pw * (k ? .68 : .32), bw = pw * .2, top = Math.min(yy(0), yy(m.v)), hgt = Math.abs(yy(m.v) - yy(0));
+      const dots = K.donors.map((t, q) => [cx + ((q * 3 % K.donors.length) / Math.max(1, K.donors.length - 1) - .5) * bw * .7, K.per[t][key][cond] - K.per[t][key].orig]);
+      g += `<g class="cbar" data-cond="${cond}" data-key="${key}"><rect x="${cx - bw / 2}" y="${top}" width="${bw}" height="${Math.max(hgt, 1)}" fill="${fill}" stroke="${line}" stroke-width="1.5"/>`;
+      g += `<line x1="${cx}" x2="${cx}" y1="${yy(m.ci[0])}" y2="${yy(m.ci[1])}" stroke="${C.ink}" stroke-width="1.4"/><line x1="${cx - 5}" x2="${cx + 5}" y1="${yy(m.ci[0])}" y2="${yy(m.ci[0])}" stroke="${C.ink}" stroke-width="1.4"/><line x1="${cx - 5}" x2="${cx + 5}" y1="${yy(m.ci[1])}" y2="${yy(m.ci[1])}" stroke="${C.ink}" stroke-width="1.4"/>`;
+      g += dots.map(([dx, dv]) => `<circle cx="${dx.toFixed(1)}" cy="${yy(dv).toFixed(1)}" r="3.1" fill="#ffffff" stroke="#3a3a3a" stroke-width="1.1"/>`).join("");
+      g += `<text x="${cx + bw / 2 + 8}" y="${yy(m.v) + (Math.abs(m.v) < .3 ? -10 : 4)}" font-size="13" font-weight="600" fill="${key === "new" ? "#B85B00" : C.ink3}" paint-order="stroke" stroke="#ffffff" stroke-width="3">${signed(m.v)}</text>`;
+      g += `<rect x="${cx - pw * .2}" y="${mm.t}" width="${pw * .4}" height="${CH - mm.t - mm.b}" fill="transparent"/></g>`;
+      g += `<text x="${cx}" y="${CH - mm.b + 18}" text-anchor="middle" font-size="11" fill="${C.ink3}">predicted:</text><text x="${cx}" y="${CH - mm.b + 32}" text-anchor="middle" font-size="11" fill="${C.ink3}">${expect[key]}</text>`;
+    });
+  });
+  g += `<line x1="${mm.l}" x2="${CW - mm.r}" y1="${yy(0)}" y2="${yy(0)}" stroke="${C.ink}" stroke-width="1.3"/>`;
+  cc.innerHTML = `<div class="chart-top"><div class="chart-title">What explanations name when only the surroundings change · mean of ${fmt(K.n, "word")} VLMs, one dot per VLM</div><div class="legend"><span><i class="un"></i>Objects of the original scene</span><span><i class="map"></i>Objects of the new scene</span></div></div>
+    <svg id="contextSvg" viewBox="0 0 ${CW} ${CH}" role="img" aria-label="Change in the objects that explanations name, from the original image, with the scene removed and with the scene replaced">${g}</svg>`;
+  $$("#contextSvg .cbar").forEach(b => {
+    const key = b.dataset.key, cond = b.dataset.cond;
+    b.addEventListener("mousemove", ev => showTip(`<b>${key === "old" ? "Objects of the original scene" : "Objects of the new scene"} · ${cond === "box" ? "scene removed" : "scene replaced"}</b><br>${K.donors.map(t => `${VLM[t].model}: ${fmt(K.per[t][key].orig, 2)}% → ${fmt(K.per[t][key][cond], 2)}% (${signed(K.per[t][key][cond] - K.per[t][key].orig)})`).join("<br>")}`, ev.clientX, ev.clientY));
+    b.addEventListener("mouseleave", hideTip);
+  });
+}
+
 /* ------------------------------------------------------------------ method figure */
 function initMethod() {
   const svg = $("#methodSvg"), note = $("#methodNote"), P = D.phrases;
@@ -298,5 +393,5 @@ state.listeners.push(() => requestAnimationFrame(fadeTexts));
 
 if (window.katex) $$(".tex").forEach(e => katex.render(e.dataset.tex, e, { displayMode: e.tagName === "DIV", throwOnError: false }));
 
-initCases(); initExample(); initMethod(); initRecogChart(); initReplacement(); initSteer(); initToc(); initBib(); requestAnimationFrame(fadeTexts); addEventListener("resize", fadeTexts);
+initCases(); initExample(); initMethod(); initRecogChart(); initReplacement(); initSteer(); initOutside(); initToc(); initBib(); requestAnimationFrame(fadeTexts); addEventListener("resize", fadeTexts);
 })();
