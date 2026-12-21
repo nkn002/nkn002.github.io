@@ -9,6 +9,39 @@
   gtag('config', 'G-EGD1TRHTPF');
 </script>
 
+<!-- Click tracking: sends paper_click, code_click and cv_click to Google Analytics -->
+<script>
+  (function () {
+    var EVENTS = { paper: 'paper_click', journal: 'paper_click', code: 'code_click' };
+
+    function track(e) {
+      if (e.type === 'auxclick' && e.button !== 1) return; // middle-click only
+      var link = e.target.closest && e.target.closest('a[href]');
+      if (!link) return;
+
+      var label = link.textContent.trim().toLowerCase();
+      var item = link.closest('.pub-item');
+      var name = null;
+      if (item && link.closest('.pub-links')) {
+        name = EVENTS[label];
+      } else if (link.hostname === location.hostname && /^\/(cv|resume)\/?$|^\/files\/.*cv.*\.pdf$/i.test(link.pathname)) {
+        name = 'cv_click';
+      }
+      if (!name) return;
+
+      var title = item && item.querySelector('.pub-title');
+      gtag('event', name, {
+        link_url: link.href,
+        link_text: label,
+        paper_title: title ? title.textContent.trim().slice(0, 100) : undefined
+      });
+    }
+
+    document.addEventListener('click', track);
+    document.addEventListener('auxclick', track);
+  })();
+</script>
+
 <!-- start custom head snippets -->
 <link rel="icon" type="image/svg+xml+png" href="{{ base_path }}/images/meme_this_is_fine_dog.png">
 <link rel="mask-icon" href="{{ base_path }}/images/safari-pinned-tab.svg?v=M44lzPylqQ" color="#000000">
