@@ -8,7 +8,7 @@
   --indigo: #2e3a6e; --indigo-l: #4a5a9a;
   --teal: #2e7f9e; --teal-d: #1f6680; --teal-bg: rgba(46, 127, 158, .10);
   /* data marks, as in the paper's figures */
-  --d-map: #E57200; --d-real: #232D4B; --d-un: #cbc2b2; --d-un-line: #8a7d68; --d-ctl: #d9d1c3;
+  --d-map: #E57200; --d-out: #0072CE; --d-real: #232D4B; --d-un: #cbc2b2; --d-un-line: #8a7d68; --d-ctl: #d9d1c3;
   --hl-own: rgba(46, 127, 158, .17); --hl-new: rgba(229, 114, 0, .20);
   --f-display: "Source Serif 4", Georgia, "Times New Roman", serif;
   --f-sans: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -678,25 +678,45 @@ html { scroll-behavior: auto; }
 .jump-card .lab i { font-style: normal; color: var(--ink-3); }
 @media (max-width: 640px) { .jumps { grid-template-columns: minmax(0, 1fr); } .jump-card .mini { height: 150px; } }
 
-/* objects outside the region */
-#outsideChart { width: 100%; height: auto; display: block; overflow: visible; cursor: crosshair; touch-action: pan-y; }
-#outsideChart text { font-family: var(--f-mono); }
-#contextSvg { width: 100%; max-width: 760px; height: auto; display: block; overflow: visible; margin: 6px auto 0; }
-#contextSvg text { font-family: var(--f-sans); }
-#contextSvg .cbar { cursor: pointer; }
-#contextFig .text mark.own { box-shadow: inset 0 -1.5px 0 #999; }
-#contextFig .text mark.out { box-shadow: inset 0 -1.5px 0 var(--indigo); }
-.photo .obox { position: absolute; border: 2px dashed var(--indigo); border-radius: 2px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .65); pointer-events: none; }
-.photo .obox.new { border-color: var(--d-map); }
+/* outside objects: region in orange, outside object in saturated blue with a white line */
+.text mark.own, .text mark.new, .text mark.out { background: none; padding: 0; font-weight: 600; color: var(--ink); box-shadow: none; border-bottom: 2px solid var(--d-map); }
+#backgroundFig .text mark.own, #associatedFig .text mark.own { border-bottom-color: #999; }
+.text mark.out { border-bottom-color: var(--d-out); }
+.photo .obox { position: absolute; pointer-events: none; }
+.photo .obox::before, .photo .obox::after { content: ""; position: absolute; inset: 0; border: 2.5px solid #fff; }
+.photo .obox::after { border: 2.5px dashed var(--d-out); }
+.text mark { -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.ex-ctl select { border: 0; background: transparent; font: 500 13px/1.1 var(--f-sans); color: var(--ink); padding: 6px 4px; max-width: 220px; }
 .ctx-rows { display: grid; gap: 20px; }
-.ctx-row { display: grid; grid-template-columns: minmax(0, 250px) minmax(0, 1fr); gap: 22px; align-items: start; }
+.ctx-row { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 22px; align-items: start; }
 .ctx-row + .ctx-row { border-top: 1px solid var(--rule); padding-top: 20px; }
 .ctx-row .card h5 { white-space: normal; }
 @media (max-width: 900px) { .ctx-row { grid-template-columns: minmax(0, 1fr); gap: 10px; } }
 .ctx-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 14px; font: 400 12.5px/1.3 var(--f-sans); color: var(--ink-3); }
-.ctx-legend b { font-weight: 600; color: var(--ink); box-shadow: inset 0 -1.5px 0 #999; }
-.ctx-legend b.out { box-shadow: inset 0 -1.5px 0 var(--indigo); }
-.ctx-legend b.new { box-shadow: inset 0 -1.5px 0 var(--d-map); }
+.ctx-legend b { font-weight: 600; color: var(--ink); border-bottom: 2px solid #999; }
+.ctx-legend b.out { border-bottom-color: var(--d-out); }
+.ctx-legend i { display: inline-block; width: 11px; height: 11px; margin-right: 6px; vertical-align: -1px; border: 2px solid var(--acc); border-radius: 2px; }
+.ctx-legend i.k-out { border: 2px dashed var(--d-out); }
+.five { margin-top: 16px; }
+.five h5 { font: 600 13px/1.3 var(--f-sans); margin: 0 0 8px; color: var(--ink); }
+.five ol { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 8px; padding: 0; list-style: none; counter-reset: five; font: 400 14px/1.4 var(--f-sans); }
+.five li { counter-increment: five; margin: 0; padding: 0; }
+.five li::before { content: counter(five); margin-right: 6px; color: #999; }
+.five li b { font-weight: 600; border-bottom: 2px solid var(--d-out); }
+.five p { margin: 0; font: 400 12.5px/1.5 var(--f-sans); color: var(--ink-3); }
+.fig-card.explorer + .fig-card.chart { margin-top: 18px; }
 .jumps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 @media (max-width: 920px) { .jumps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .jumps { grid-template-columns: minmax(0, 1fr); } }
+
+/* The existing methods: chart with a VLM selector, and the outputs of all six methods on one region */
+.bars .v small { margin-left: 6px; font-size: 11.5px; color: var(--ink-3); }
+.mlist { display: grid; gap: 14px; }
+.mlist .card h5 { white-space: normal; align-items: baseline; margin-bottom: 6px; }
+.mlist .card h5 small { margin-left: 8px; font: 400 12px/1.3 var(--f-sans); color: var(--ink-3); }
+.mlist .text { padding: 9px 12px; }
+.mlist .card[data-m="mapnla"] .text { box-shadow: inset 3px 0 0 var(--d-map); }
+.toks { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 0; list-style: none; }
+.toks li { margin: 0; padding: 0; white-space: nowrap; }
+.ctx-legend b.own { border-bottom-color: var(--d-map); }
+@media (max-width: 640px) { .mlist .card h5 small { display: block; margin: 2px 0 0; } }
